@@ -19,63 +19,98 @@ p{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--wine);color:#fff;padding:14px 16px}
+header{background:var(--wine);color:#fff;padding:10px 16px}#hrow{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}#undo,#redo{width:48px}
 header>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 h1{font-size:20px;line-height:1.1;margin:0;flex:1;white-space:nowrap}header button{padding:6px 10px;font-size:14px}
 header button{background:transparent;border-color:#ffffff80;color:#fff}
 </style>
-<header><div><h1>推理メモ</h1><button id="undo" aria-label="元に戻す">戻す</button><button id="cnt" aria-label="手札の枚数">枚数</button><button id="fresh">新しいゲーム</button></div></header>
+<header><div><h1>推理メモ</h1><button id="undo" aria-label="元に戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="redo" aria-label="やり直す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="hide">画面を隠す</button><div id="hrow"><button id="fresh">新しいゲーム</button><button id="whole" aria-pressed="false">全体表示</button></div></div></header>
 <style>
 main{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 0 24px;container-type:inline-size}
-table{min-width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
-thead th{position:sticky;top:0;z-index:2;background:var(--soft);padding:0;height:46px;box-shadow:0 1px var(--line)}
-thead button{width:100%;height:46px;padding:0 1px;border:0;background:none;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-decoration:underline dotted;text-underline-offset:4px}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+thead th{position:sticky;top:0;z-index:4;background:var(--soft);padding:0;height:62px;box-shadow:0 1px var(--line)}
+thead button{display:block;width:100%;height:34px;min-height:0;padding:0 1px;border:0;background:none;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
 .v1{color:var(--o)}
 .bad{background:var(--hit)!important;color:#24161a!important}
 tr.out th{color:var(--dim);text-decoration:line-through}
 tr.hit{background:var(--hit);color:#24161a}tr.hit .v1{color:#24161a}
 .pad{padding:18px 16px 0;position:sticky;left:0;width:100cqw}
-.n{width:108px}thead #add{font-size:14px;text-decoration:none;color:var(--o)}.e{width:44px;font-size:13px}
+.n{width:108px}thead [data-p] span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;line-height:1.2;padding:3px 7px;border:1px solid var(--dim);border-radius:6px;background:var(--bg)}.e{width:44px;font-size:13px}
 tr.g th span{position:sticky;left:16px}
-tr.g th{background:var(--wine);color:#fff;text-align:left;padding:3px 16px;font-size:14px}
-tbody td,tbody th{border-bottom:1px solid var(--line);height:40px;padding:0}
+tr.g th{background:var(--wine);color:#fff;text-align:left;padding:0 16px;font-size:calc(14px*var(--g))}
+tbody td,tbody th{border-bottom:1px solid var(--line);height:calc(40px*var(--v));padding:0}
+tbody tr.g th{height:calc(38px*var(--v));padding:0 16px}
 tbody td{border-left:1px solid var(--line)}
-tbody tr:not(.g) th,thead .n{position:sticky;left:0;z-index:1;background:var(--bg)}thead .n{z-index:3;background:var(--soft)}tbody tr.hit th{background:var(--hit)}
-tbody th{text-align:left;padding-left:12px;font-weight:500;font-size:15px;white-space:nowrap}
-tbody td button{position:relative;display:block;width:100%;height:40px;min-height:0;padding:0;border:0;border-radius:0;background:none;font-size:22px;line-height:1;font-weight:700}
+tbody tr:not(.g) th,thead .n{position:sticky;left:0;z-index:2;background:var(--bg)}thead .n{z-index:6;background:var(--soft)}tbody tr.hit th{background:var(--hit)}
+tbody th{text-align:left;padding-left:12px;font-weight:500;font-size:calc(15px*var(--g));line-height:1.1;white-space:nowrap}
+tbody td button{position:relative;display:block;width:100%;height:calc(40px*var(--v));min-height:0;padding:0;border:0;border-radius:0;background:none;font-size:calc(22px*var(--f));line-height:1;font-weight:700}
+.tips{margin:0;display:grid;gap:2px;font-size:15px;line-height:1.45}.tips dt{font-weight:700}.tips dd{margin:0 0 10px;color:var(--dim)}
+#veil{position:fixed;inset:0;z-index:20;width:100%;border:0;border-radius:0;background:#7b1931;color:#fff;font-size:20px;font-weight:700}#veil[hidden]{display:none}
 .note{color:var(--dim);font-size:14px;margin-top:6px}
 #bar{flex:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:3}
 #pens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:728px;margin:auto}
 #pens button{min-height:50px;padding:0;font-size:24px;font-weight:700}#pens .sm{font-size:15px}
 #pens [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#msg{position:fixed;left:16px;right:16px;bottom:88px;max-width:500px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:4}
+#msg{position:fixed;left:16px;right:16px;bottom:88px;pointer-events:none;max-width:500px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:4}
 #msg:empty{display:none}
+/* 全体表示：--v 行の高さ --x 人の列の幅 --f 印 --g カード名 */
+#sheet{--v:1;--x:1;--f:1;--g:1;position:relative;width:max-content;min-width:100%}#tw{position:relative}
+#free{height:150px;border-bottom:1px solid var(--line);background:var(--soft)}
+#free span{position:sticky;left:16px;color:var(--dim);font-size:13px;padding-top:4px;display:inline-block}
+.all #free,.all .pad{display:none}.all main{padding:0;overflow:hidden}.all tr.g th{line-height:1;padding-block:0}
+.one{box-shadow:inset 0 0 0 3px var(--hit)}
+#whole{position:relative}#whole[aria-pressed=true]{background:#fff;color:#7b1931}#whole.dot::after{content:'';position:absolute;right:-4px;top:-4px;width:13px;height:13px;border-radius:50%;background:var(--hit)}
+.lay{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}
+.lay svg,#live{overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.lay svg{position:absolute;left:0;top:0;width:1px;height:1px}
+.lay.l1,.lay.l2,.lay.l3{position:sticky}.lay.l1{z-index:3;top:auto}.lay.l2{z-index:5;left:auto}.lay.l3{z-index:7}
+.l2,.l3{height:62px;margin-bottom:-62px}
+.sel{stroke:var(--o);stroke-width:1.5;stroke-dasharray:5 4}.grip{fill:var(--o)}.arr{stroke:var(--bg);stroke-width:2}
+#live{position:fixed;inset:0;width:100%;height:100%;z-index:8}
+body{touch-action:pan-x pan-y}main{touch-action:pan-x pan-y}.draw #sheet{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.draw #tw *,.draw #free *{pointer-events:none}
+#pens[hidden],#tools[hidden]{display:none}
+#bar svg,header svg{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools{display:grid;gap:3px;grid-template-columns:repeat(7,minmax(0,1fr));max-width:728px;margin:auto}
+#tools button{padding:0;min-height:50px}#tools [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ink::before{content:'';display:block;width:24px;height:24px;border-radius:50%;margin:auto;background:var(--c)}
+
 </style>
-<main><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table>
-<div class="pad"><p class="note">下で印を選んで、マスをタップします。同じ印でもう一度タップすると消えます。○ を付けると、そのカードのほかのマスは × になります。「枚数」に手札の数を入れておくと、○ がその数になった人の残りも × になります。左上の「＋人を追加」で6人まで増やせます。表は横にスライドできます。名前はタップで変更できます。書いた内容は、この端末だけに保存されます。</p></div></main>
-<div id="bar"><div id="pens" role="group" aria-label="付ける印"><button data-v="×">×</button><button data-v="○">○</button><button data-v="？">？</button><button data-v="" class="sm">消す</button></div></div>
+<main><div id="sheet"><div id="tw"><div class="lay"><svg></svg></div><div class="lay l1"><svg></svg></div><div class="lay l2"><svg></svg></div><div class="lay l3"><svg></svg></div><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div><div id="free"><span>自由に書けるスペース</span></div></div>
+<div class="pad"><dl class="tips"><dt>印を消す</dt><dd>同じ印でもう一度タップ</dd><dt>落書きを動かす</dt><dd>十字の矢印を押し、落書きをタップで選ぶ</dd><dt>保存</dt><dd>この端末のこのブラウザだけに残る</dd></dl></div></main>
+<div id="bar"><div id="pens" role="group" aria-label="付ける印"><button data-v="×">×</button><button data-v="○">○</button><button data-v="？">？</button><button id="dw" class="sm">落書き</button></div><div id="tools" hidden role="group" aria-label="落書き"><button data-t="pen" aria-label="書く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13.500 6.500l4 4"/></svg></button><button id="ink"></button><button data-t="move" aria-label="動かす・大きさ・回転"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3l3 3M12 21l-3-3m3 3l3-3M3 12l3-3m-3 3l3 3M21 12l-3-3m3 3l-3 3"/></svg></button><button data-t="rub" aria-label="消しゴム"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15L14 5l6 6-9 9H8z"/><path d="M9 10l6 6M11 20h10"/></svg></button><button id="db" aria-label="ひとつ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="df" aria-label="やり直す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button class="main" id="dx" aria-label="落書きを終わる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg></button></div></div>
+<svg id="live" aria-hidden="true"></svg>
 <div id="msg" role="status"></div>
+<button id="veil" hidden>タップで再開</button>
 <style>
 dialog{width:min(480px,calc(100vw - 24px));max-height:88vh;overflow:auto;border:0;border-radius:12px;padding:18px;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0009}
 dialog label{display:block;font-size:14px;color:var(--dim)}
 select,input[type=text]{width:100%;height:46px;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:0 10px;margin-bottom:8px}
 .who output{width:44px;text-align:center;font-size:20px;font-weight:700}.who.num{grid-template-columns:minmax(0,1fr) auto auto auto}.num button{width:52px;font-size:20px}
-thead button i{display:block;font:500 13px/1.1 inherit;font-size:13px;font-style:normal}
+thead button.cn{height:28px;font-size:13px;font-weight:700;text-decoration:none;line-height:1;padding:0}thead button.lab{text-align:left;padding-left:12px;font-weight:500;font-size:13px}
+.cn span{display:inline-block;padding:4px 7px;border-radius:6px;background:var(--wine);color:#fff}
+thead th,thead .n{background:linear-gradient(var(--line),var(--line)) 0 33px/100% 1px no-repeat,var(--soft)}thead th{vertical-align:top}thead .e{line-height:34px}
 .who{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
+#pl div{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;gap:6px;margin-bottom:8px}#pl input{margin:0}#pl button{padding:0;font-size:18px}#pa{width:100%;border-style:dashed}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row button{flex:1}
 </style>
 <dialog id="dn" aria-labelledby="tn"><h2 id="tn">手札の枚数</h2><div id="ns"></div><p class="note" id="nt"></p><div class="row"><button class="main" id="nx">閉じる</button></div></dialog>
-<dialog id="dp" aria-labelledby="tp"><h2 id="tp">プレイヤー</h2><label for="nm">名前</label><input type="text" id="nm" maxlength="8" autocomplete="off"><button id="rest" style="width:100%">空いているマスを全部 × にする</button><div class="row"><button id="del">この人を削除</button><button class="main" id="ps">決定</button></div></dialog>
+<dialog id="dp" aria-labelledby="tp"><h2 id="tp">プレイヤー</h2><div id="pl"></div><button id="pa">＋ 追加</button><div class="row"><button id="px">やめる</button><button class="main" id="ps">決定</button></div></dialog>
 <script>
 {
 const G=[['犯人',['マスタード','プラム','グリーン','ピーコック','スカーレット','ホワイト']],['凶器',['短剣','燭台','ピストル','ロープ','パイプ','スパナ']],['部屋',['玄関ホール','ラウンジ','食堂','調理場','大広間','温室','娯楽室','図書館','書斎']]];
 const C=G.flatMap(g=>g[1]),KEY='suiri-memo-1',$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let S={p:['り','ひ','か','た'].map((n,i)=>({id:i+1,n})),m:{}},H=[],pen='×',cur=0,T;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,H}))}catch(e){}};
-const act=f=>{H.push(JSON.parse(JSON.stringify(S)));if(H.length>40)H.shift();f();save();draw()};
-const say=t=>{$('msg').textContent=t;clearTimeout(T);T=setTimeout(()=>$('msg').textContent='',3500)};
+let S={p:['り','ひ','か','た'].map((n,i)=>({id:i+1,n})),m:{}},H=[],pen='×',T;
+// 保存は2か所。localStorage は強制終了で直前の数秒が消えることがあるので、すぐ書き込まれる控えも残す
+let at=0,DB=null;
+try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore('s');
+  q.onsuccess=()=>{DB=q.result;try{const g=DB.transaction('s').objectStore('s').get(0);g.onsuccess=()=>{try{const o=JSON.parse(g.result||'0');if(o&&o.S&&o.S.p&&o.at>at){at=o.at;load(o);draw()}else if(at)keep()}catch(e){}}}catch(e){}};q.onerror=()=>{}}catch(e){}
+const pack=n=>JSON.stringify({S,H:H.slice(-n),at});
+const keep=()=>{try{DB?.transaction('s','readwrite',{durability:'strict'}).objectStore('s').put(pack(10),0)}catch(e){}};
+const save=()=>{at=Date.now();try{localStorage.setItem(KEY,pack(10))}catch(e){try{localStorage.setItem(KEY,pack(0))}catch(e){}}keep()};
+const act=f=>{H.push(JSON.parse(JSON.stringify(S)));if(H.length>40)H.shift();RD=[];f();save();draw()};
+const say=t=>{$('msg').textContent=t;clearTimeout(T);T=setTimeout(()=>$('msg').textContent='',2200)};
 // ○ を付けたときに × で埋まるマス（○ を消すと元に戻る）
 const cat=r=>r<6?[0,6]:r<12?[6,12]:[12,21];
 const count=c=>C.filter((_,i)=>S.m[i+'_'+c]==='○').length;
@@ -86,31 +121,170 @@ function own(k){const m=S.m[k];if(m==='○'||m==='×')return m;const[r,c]=k.spli
   return undefined}
 const place=k=>{const[r,c]=k.split('_').map(Number);[0,...S.p.map(p=>p.id)].forEach(x=>{if(S.m[r+'_'+x]==='○')delete S.m[r+'_'+x]});
   if(!c){const[a,b]=cat(r);for(let i=a;i<b;i++)if(S.m[i+'_0']==='○')delete S.m[i+'_0']}S.m[k]='○'};
-const wide=p=>Math.max(50,[...p.n].length*16+16);
+own.no='×';own.yes='○';
+let RD=[],paint=()=>{},size=()=>{};
+const wide=p=>Math.max(44,[...p.n].length*16+22);
 function draw(){
-  document.querySelector('table').style.width=152+S.p.reduce((a,p)=>a+wide(p),0)+'px';
-  $('head').innerHTML='<th class="n"><button id="add">＋人を追加</button></th><th class="e">答え</th>'+S.p.map(p=>`<th style="width:${wide(p)}px"><button data-p="${p.id}" aria-label="${esc(p.n)}を編集">${esc(p.n)}${p.c!=null?`<i class="${count(p.id)>p.c?'bad':''}">${count(p.id)}/${p.c}枚</i>`:''}</button></th>`).join('');
+  size();
+  $('head').innerHTML='<th class="n"><button data-p="0" class="lab">プレイヤー</button><button data-c="0" class="cn lab">手札の枚数</button></th><th class="e">答え</th>'+S.p.map(p=>`<th style="width:calc(${wide(p)}px*var(--x))"><button data-p="${p.id}" aria-label="${esc(p.n)}を変更"><span>${esc(p.n)}</span></button><button data-c="${p.id}" class="cn ${p.c!=null&&(count(p.id)>p.c)?'bad':''}" aria-label="${esc(p.n)}の手札の枚数">${p.c!=null?`${count(p.id)}/${p.c}枚`:'<span>入力</span>'}</button></th>`).join('');
   let r=-1;
   $('body').innerHTML=G.map(([g,cs])=>`<tr class="g"><th colspan="${S.p.length+2}"><span>${g}</span></th></tr>`+cs.map(n=>{r++;const a=own(r+'_0');return`<tr class="${a==='○'?'hit':a==='×'?'out':''}"><th>${n}</th>${[{id:0,n:'答え'},...S.p].map(p=>{const k=r+'_'+p.id,t=own(k)||S.m[k]||'';return`<td><button data-k="${r}_${p.id}" class="${t==='○'?'v1':''}" aria-label="${n} ${esc(p.n)} ${t||'空白'}">${t}</button></td>`}).join('')}</tr>`}).join('')).join('');
   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pen));
   const sum=S.p.reduce((a,p)=>a+(p.c??0),0),all=S.p.every(p=>p.c!=null);
   $('ns').innerHTML=S.p.map(p=>`<div class="who num"><b>${esc(p.n)}</b><button data-n="${p.id}" data-x="-1" aria-label="減らす">−</button><output>${p.c??'？'}</output><button data-n="${p.id}" data-x="1" aria-label="増やす">＋</button></div>`).join('');
-  $('nt').textContent=all?(sum===18?'合計18枚で合っています。':`合計${sum}枚です。答えの3枚を除くと、ふつうは18枚になります。`):'配られた枚数を入れてください。わからない人は「？」のままで大丈夫です。';
-  $('undo').disabled=!H.length;}
-$('body').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,m=S.m[k];if(m!=='○'&&m!=='×'&&own(k)&&pen!=='○')return say('ほかに ○ があるので × になっています。○ を消すと戻ります。');if(!pen&&!m)return;act(()=>{if(!pen||m===pen)delete S.m[k];else if(pen==='○')place(k);else S.m[k]=pen})};
-$('cnt').onclick=()=>$('dn').showModal();$('nx').onclick=()=>$('dn').close();
+  $('nt').textContent=all?(sum===18?'合計18枚で合っています。':`合計${sum}枚です。答えの3枚を除くと、ふつうは18枚になります。`):'配られた枚数を入れてください。';
+  $('undo').disabled=!H.length;$('redo').disabled=!RD.length;;
+  paint()}
+$('body').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,m=S.m[k];if(m!=='○'&&m!=='×'&&own(k)&&pen!=='○')return say('○ を消すと、この × も消えます');if(!pen&&!m)return;act(()=>{if(!pen||m===pen)delete S.m[k];else if(pen==='○')place(k);else S.m[k]=pen})};
+$('nx').onclick=()=>$('dn').close();
 $('ns').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const i=b.dataset.n,x=b.dataset.x;act(()=>{const p=S.p.find(p=>p.id===+i),n=p.c==null?Math.floor(18/S.p.length):p.c+ +x;if(n<1)delete p.c;else p.c=Math.min(18,n)});$('ns').querySelector(`[data-n="${i}"][data-x="${x}"]`).focus()};
 $('pens').onclick=e=>{const b=e.target.closest('[data-v]');if(b){pen=b.dataset.v;draw()}};
-$('head').onclick=e=>{if(e.target.id==='add'){if(S.p.length>5)return say('6人までです。');act(()=>{cur=Math.max(...S.p.map(p=>p.id))+1;S.p.forEach(p=>delete p.c);S.p.push({id:cur,n:'新'+(S.p.length+1)})});$('del').disabled=false;$('nm').value='';$('nm').placeholder='名前を入力';$('dp').showModal();$('nm').focus();document.querySelector('main').scrollLeft=9999;return}
-  const b=e.target.closest('[data-p]');if(!b)return;cur=+b.dataset.p;$('nm').value=S.p.find(p=>p.id===cur).n;$('del').disabled=S.p.length<3;$('dp').showModal()};
-const rename=()=>{const p=S.p.find(p=>p.id===cur);p.n=$('nm').value.trim()||p.n};
-$('ps').onclick=()=>{act(rename);$('dp').close()};
-$('nm').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('ps').click()};
-$('rest').onclick=()=>{act(()=>{rename();C.forEach((_,r)=>{const k=r+'_'+cur;if(!own(k)&&!S.m[k])S.m[k]='×'})});$('dp').close()};
-$('del').onclick=()=>{act(()=>{S.p=S.p.filter(p=>p.id!==cur);S.p.forEach(p=>delete p.c);for(const k in S.m)if(k.endsWith('_'+cur))delete S.m[k]});$('dp').close();say('削除しました。「戻す」で戻せます。')};
-$('undo').onclick=()=>{if(H.length){S=H.pop();save();draw()}};
-$('fresh').onclick=()=>{act(()=>{S.m={};if(18%S.p.length)S.p.forEach(p=>delete p.c)});document.querySelector('main').scrollTo(0,0);say('印を消しました（名前はそのまま）。「戻す」で戻せます。')};
-const start=d=>{let o=d&&d.S?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.S&&o.S.p){S=o.S;H=o.H||[]}draw()};
+// プレイヤー：名前・順番・人数は、この画面の「決定」を押したときだけ変わる
+let P=[];
+const list=()=>{$('pl').innerHTML=P.map((p,i)=>`<div><input type="text" data-nm="${p.id}" value="${esc(p.n)}" maxlength="8" autocomplete="off" placeholder="名前" aria-label="${i+1}人目の名前"><button data-up="${i}" aria-label="上へ"${i?'':' disabled'}>↑</button><button data-up="${i+1}" aria-label="下へ"${i<P.length-1?'':' disabled'}>↓</button><button data-rm="${p.id}" aria-label="削除"${P.length>2?'':' disabled'}>✕</button></div>`).join('');$('pa').disabled=P.length>5};
+const more=()=>{P.push({id:Math.max(...P.map(p=>p.id),...S.p.map(p=>p.id))+1,n:''});list();$('pl').lastChild.firstChild.focus()};
+$('head').onclick=e=>{if(e.target.closest('[data-c]'))return $('dn').showModal();
+  const b=e.target.closest('[data-p]');if(!b)return;P=S.p.map(p=>({...p}));list();$('dp').showModal();
+  const n=$('pl').querySelector(`[data-nm="${b.dataset.p}"]`);if(n){n.focus();n.select()}else $('ps').focus()};
+$('pl').oninput=e=>{P.find(p=>p.id===+e.target.dataset.nm).n=e.target.value};
+$('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.rm)P=P.filter(p=>p.id!==+b.dataset.rm);else{const i=+b.dataset.up;[P[i-1],P[i]]=[P[i],P[i-1]]}list()};
+$('pl').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()};
+$('pa').onclick=more;$('px').onclick=()=>$('dp').close();
+$('ps').onclick=()=>{
+  P.forEach((p,i)=>p.n=p.n.trim()||S.p.find(o=>o.id===p.id)?.n||'新'+(i+1));
+  const gone=S.p.filter(o=>!P.some(p=>p.id===o.id)).map(o=>o.id),same=!gone.length&&P.length===S.p.length;
+  if(!same)P.forEach(p=>delete p.c);
+  if(JSON.stringify(P)!==JSON.stringify(S.p))act(()=>{S.p=P.map(p=>({...p}));gone.forEach(i=>{for(const k in S.m)if(k.endsWith('_'+i))delete S.m[k];if(S.d)S.d=S.d.filter(o=>o.c!==i);})});
+  $('dp').close();if(!same&&!gone.length)document.querySelector('main').scrollLeft=9999;if(gone.length)say('左向きの矢印で戻せます。')};
+const back=()=>{if(H.length){RD.push(JSON.parse(JSON.stringify(S)));S=H.pop();save();draw()}},redo=()=>{if(RD.length){H.push(JSON.parse(JSON.stringify(S)));S=RD.pop();save();draw()}};
+$('undo').onclick=()=>back();$('redo').onclick=()=>redo();
+let hid=0;$('hide').onclick=()=>{$('msg').textContent='';hid=Date.now();$('veil').hidden=false;$('veil').focus({preventScroll:true})};$('veil').onclick=()=>{if(Date.now()-hid>500)$('veil').hidden=true};
+$('fresh').onclick=()=>{act(()=>{S.m={};S.d=[];if(18%S.p.length)S.p.forEach(p=>delete p.c)});document.querySelector('main').scrollTo(0,0);say('印と落書きを消しました（名前はそのまま）。左向きの矢印で戻せます。')};
+// ---- 落書き（位置は「どの列・どの行のどのあたりか」で覚える）と全体表示 ----
+{
+const M=document.querySelector('main'),TB=document.querySelector('table'),TW=$('tw'),LIVE=$('live');
+const COL=['var(--ink)','light-dark(#c8102e,#ff6b81)','light-dark(#0a58ca,#7db4ff)'],CN=['黒','赤','青'];
+let on=false,all=false,K=1,tool='pen',ink=1,sel=null,stroke=null,drag=null,pan=null,last={t:0,id:0},base=null;
+const D=()=>S.d??=[],find=id=>D().find(o=>o.i===id),keys=()=>['n',0,...S.p.map(p=>p.id)];
+function geo(){
+  const ths=[...$('head').cells],trs=[...$('body').rows],tw=TW.getBoundingClientRect(),h=ths[0].getBoundingClientRect(),f=$('free').getBoundingClientRect();
+  const c={},r={};let x=0;
+  keys().forEach((k,i)=>{const w=ths[i].getBoundingClientRect().width;c[k]=[x,w];x+=w});
+  r.h=[0,h.height];trs.forEach((t,i)=>{const b=t.getBoundingClientRect();r[i]=[b.top-tw.top,b.height]});if(!all)r.f=[f.top-tw.top,f.height];
+  return{c,r,tw,h,w:x}}
+const zone=o=>o.r==='h'?(o.c==='n'?3:2):o.c==='n'&&o.r!=='f'?1:0;
+const origin=(g,z)=>[z&1?g.h.left:g.tw.left,z&2?g.h.top:g.tw.top];
+function anchor(x,y,g=geo()){
+  const head=y<g.h.bottom&&y>=g.h.top,ly=y-g.tw.top;let r='h';
+  if(!head)r=Object.keys(g.r).filter(k=>k!=='h').sort((a,b)=>g.r[a][0]-g.r[b][0]).filter(k=>g.r[k][0]<=ly).pop()??'0';
+  const names=r!=='f'&&x<g.h.right,lx=Math.max(0,Math.min(g.w,x-(names?g.h.left:g.tw.left)));
+  let c='n';if(!names)for(const k of keys())if(g.c[k][0]<=lx)c=k;
+  const row=g.r[r],yy=r==='h'?y-g.h.top:ly;
+  return{c,x:+((lx-g.c[c][0])/g.c[c][1]).toFixed(4),r,y:+Math.max(0,Math.min(1,(yy-row[0])/row[1])).toFixed(4)}}
+function local(o,g){const c=g.c[o.c],r=g.r[o.r];return c&&r?[c[0]+o.x*c[1],r[0]+o.y*r[1]]:null}
+function screen(o,g=geo()){const l=local(o,g);if(!l)return null;const a=origin(g,zone(o));return[a[0]+l[0],a[1]+l[1]]}
+const path=p=>p.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join('')+(p.length<2?'h.1':'');
+const box=o=>[Math.max(16,o.b[0]*o.s*K+8),Math.max(16,o.b[1]*o.s*K+8)];
+const turn=(x,y,d)=>{const a=d*Math.PI/180;return[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]};
+// つまむ丸の位置（落書きの中心から）。画面の外や見出しの下に隠れるときは、見える側に出す
+function grips(o,g){const[a,b]=box(o),c=screen(o,g),m=M.getBoundingClientRect();
+  const see=p=>{if(!c)return true;const t=turn(p[0],p[1],o.a||0),x=c[0]+t[0],y=c[1]+t[1];return x>m.left+12&&x<m.right-12&&y>g.h.bottom+12&&y<m.bottom-12},pick=l=>l.find(see)||l[0];
+  return{size:pick([[a+8,b+8],[-a-8,b+8],[a+8,-b-8],[-a-8,-b-8]]),spin:pick([[0,-b-30],[0,b+30],[-a-30,0],[a+30,0]])}}
+paint=()=>{
+  const g=geo(),out=['','','',''];
+  for(const o of D()){const l=local(o,g);if(!l)continue;const k=o.s*K,w=Math.max(1.3/k,o.w);
+    let s=`<g transform="translate(${l[0].toFixed(1)} ${l[1].toFixed(1)}) rotate(${o.a||0})"><g transform="scale(${k.toFixed(4)})" stroke="${COL[o.k]}" stroke-width="${w.toFixed(2)}">${o.p.map(p=>`<path d="${path(p)}"/>`).join('')}</g>`;
+    if(on&&o.i===sel){const[a,b]=box(o),{size:q,spin:t}=grips(o,g);
+      s+=`<rect x="${-a}" y="${-b}" width="${2*a}" height="${2*b}" rx="4" class="sel"/><path d="M${t[0]?Math.sign(t[0])*a:0} ${t[1]?Math.sign(t[1])*b:0}L${t[0]} ${t[1]}" class="sel"/><circle cx="${q[0]}" cy="${q[1]}" r="13" class="grip"/><path transform="translate(${q[0]} ${q[1]}) scale(${Math.sign(q[0]*q[1])} 1)" d="M-5-5l10 10m0-6v6h-6m-4-4v-6h6" class="arr"/><circle cx="${t[0]}" cy="${t[1]}" r="13" class="grip spin"/><path d="M${t[0]+5.5} ${t[1]-3}a6 6 0 1 0 .5 4.5m.5-8v4h-4" class="arr"/>`}
+    out[zone(o)]+=s+'</g>'}
+  document.querySelectorAll('.lay>svg').forEach((e,i)=>e.innerHTML=out[i]);
+  bar();hints()};
+// ---- 全体表示：1画面に収まる高さと幅にする ----
+size=()=>{
+  const n=C.length+G.length*.8,h=M.clientHeight-($('sus')?.offsetHeight||0)-70,cw=M.clientWidth,sum=S.p.reduce((a,p)=>a+wide(p),0);
+  K=all?Math.max(.4,Math.min(1,(h/n-1)/40)):1;const x=all?Math.min(1,(cw-152)/sum):1;
+  $('sheet').style.cssText=`--v:${K};--x:${x};--f:${all?Math.max(.62,Math.min(1,K*1.15)):1};--g:${all?.87:1}`;
+  TB.style.width=Math.max(cw,152+sum*x)+'px'};
+// 見えている印だけで「残り1つ」になったマス
+const NO=own.no,YES=own.yes;
+function hints(){
+  const ids=[0,...S.p.map(p=>p.id)],hit=new Set(),one=ks=>{const l=ks.filter(k=>own(k)!==NO);if(l.length===1&&own(l[0])!==YES)hit.add(l[0])};
+  C.forEach((_,r)=>one(ids.map(c=>r+'_'+c)));
+  [[0,6],[6,12],[12,21]].forEach(([a,b])=>one(C.map((_,r)=>r+'_0').slice(a,b)));
+  for(const p of S.p)if(p.c!=null){const l=C.map((_,r)=>r+'_'+p.id).filter(k=>own(k)!==NO);if(l.length===p.c)l.filter(k=>own(k)!==YES).forEach(k=>hit.add(k))}
+  document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('one',all&&hit.has(b.dataset.k)));
+  $('whole').classList.toggle('dot',hit.size>0&&!all);return hit.size}
+function whole(x,row){
+  all=x;document.body.classList.toggle('all',x);$('whole').setAttribute('aria-pressed',x);size();M.scrollTo(0,0);paint();
+  if(row)row.scrollIntoView({block:'center'});
+}
+$('whole').onclick=()=>{if(on)mode(false);whole(!all)};
+$('sheet').addEventListener('click',e=>{if(!all)return;e.stopPropagation();e.preventDefault();const r=e.target.closest('tbody tr');whole(false,r)},true);
+// ---- 道具 ----
+const same=o=>JSON.stringify(o?.d||[])===JSON.stringify(D());
+function bar(){
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tool));
+  const o=sel&&find(sel),k=o?o.k:ink;$('ink').style.setProperty('--c',COL[k]);$('ink').setAttribute('aria-label','色：'+CN[k]);
+  $('db').disabled=!H.length||same(H.at(-1));$('df').disabled=!RD.length||same(RD.at(-1))}
+function mode(x){if(all)whole(false);on=x;sel=null;cancel();document.body.classList.toggle('draw',x);$('pens').hidden=x;$('tools').hidden=!x;if(x)tool='pen';$('msg').textContent='';paint()}
+$('dw').onclick=()=>mode(true);$('dx').onclick=()=>mode(false);
+$('tools').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-t]');if(!b)return;tool=b.dataset.t;if(tool!=='move')sel=null;
+  if(tool==='move'&&D().length)say('落書きをタップで選んでください');paint()});
+$('ink').onclick=()=>{const o=sel&&find(sel);if(o){const k=(o.k+1)%3;act(()=>find(sel).k=k)}else{ink=(ink+1)%3;tool='pen';paint()}};
+$('db').onclick=()=>{sel=null;back()};$('df').onclick=()=>{sel=null;redo()};
+// 画面の点を、落書きの向きに合わせた座標にする
+const inner=(o,c,x,y)=>turn(x-c[0],y-c[1],-(o.a||0));
+function under(x,y,near){const g=geo();return[...D()].map((o,i)=>[o,i]).sort((a,b)=>zone(b[0])-zone(a[0])||b[1]-a[1]).map(a=>a[0]).find(o=>{
+  const c=screen(o,g);if(!c)return;const[a,b]=box(o),[dx,dy]=inner(o,c,x,y);if(Math.abs(dx)>a+4||Math.abs(dy)>b+4)return;
+  if(!near)return true;const k=o.s*K;return o.p.some(p=>p.some((q,i)=>{const n=p[i+1]||q,ax=q[0]*k,ay=q[1]*k,bx=n[0]*k-ax,by=n[1]*k-ay,t=Math.max(0,Math.min(1,((dx-ax)*bx+(dy-ay)*by)/(bx*bx+by*by||1)));return Math.hypot(dx-ax-t*bx,dy-ay-t*by)<12}))})}
+function rub(x,y){const o=under(x,y,true);if(!o)return;base??=JSON.stringify(S);S.d=D().filter(q=>q!==o);paint()}
+// 途中の変更を1回分の「戻す」にまとめる
+function commit(){if(!base)return;const b=JSON.parse(base);base=null;if(JSON.stringify(b)!==JSON.stringify(S)){H.push(b);if(H.length>40)H.shift();RD=[];save()}draw()}
+function cancel(){stroke=null;LIVE.innerHTML='';drag=null;if(base){S=JSON.parse(base);base=null}}
+function finish(){
+  const now=Date.now(),pt=stroke;stroke=null;LIVE.innerHTML='';
+  const g=geo(),prev=pt.s-last.t<900&&D().at(-1)?.i===last.id?find(last.id):null;
+  let ps=[pt.p],join=false;
+  const bb=ps=>{const X=ps.flat().map(q=>q[0]),Y=ps.flat().map(q=>q[1]);return[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};
+  if(prev&&prev.k===ink&&prev.s===1&&!prev.a){const c=screen(prev,g),o=prev.p.map(p=>p.map(q=>[c[0]+q[0],c[1]+q[1]])),a=bb(o),b=bb([pt.p]),m=Math.max(22,.5*Math.max(a[3]-a[1],b[3]-b[1]));
+    if(b[0]<a[2]+m&&b[2]>a[0]-m&&b[1]<a[3]+m&&b[3]>a[1]-m){ps=[...o,pt.p];join=true}}
+  const b=bb(ps),a=anchor((b[0]+b[2])/2,(b[1]+b[3])/2,g),c=screen(a,g),id=join?prev.i:Math.max(0,...D().map(o=>o.i))+1;
+  const it={i:id,...a,s:1,k:ink,w:3,b:[+((b[2]-b[0])/2).toFixed(1),+((b[3]-b[1])/2).toFixed(1)],p:ps.map(p=>p.map(q=>[+(q[0]-c[0]).toFixed(1),+(q[1]-c[1]).toFixed(1)]))};
+  act(()=>{S.d=[...D().filter(o=>o.i!==id),it]});last={t:now,id}}
+const T0=$('sheet');
+T0.addEventListener('pointerdown',e=>{
+  if(!on||!e.isPrimary||e.button||pan)return;e.preventDefault();const x=e.clientX,y=e.clientY;try{T0.setPointerCapture(e.pointerId)}catch(_){}
+  if(tool==='pen'){stroke={p:[[x,y]],s:Date.now()};return}
+  if(tool==='rub'){drag={k:'rub'};return rub(x,y)}
+  const o=sel&&find(sel),g=geo(),c=o&&screen(o,g);
+  if(c){const q=inner(o,c,x,y),gr=grips(o,g),near=p=>Math.hypot(q[0]-p[0],q[1]-p[1]),[a,b]=box(o);
+    const z=near(gr.size),t=near(gr.spin),k=Math.min(z,t)<22?(z<t?'size':'spin'):Math.abs(q[0])<=a+4&&Math.abs(q[1])<=b+4?'move':'';
+    if(k){base=JSON.stringify(S);drag={k,x,y,c,dx:c[0]-x,dy:c[1]-y,d:Math.hypot(x-c[0],y-c[1])||1,s:o.s,a:o.a||0,w:Math.atan2(y-c[1],x-c[0])};return}}
+  // 選んでいない落書きは、触っただけでは動かない（タップで選ぶだけ）
+  drag={k:'pan',x,y,n:0,u:under(x,y)?.i??null}});
+T0.addEventListener('pointermove',e=>{
+  if(!on||!e.isPrimary)return;const x=e.clientX,y=e.clientY;
+  if(stroke){const q=stroke.p.at(-1);if(Math.hypot(x-q[0],y-q[1])>=2)stroke.p.push([x,y]);LIVE.innerHTML=`<path d="${path(stroke.p)}" stroke="${COL[ink]}" stroke-width="3"/>`;return}
+  if(!drag)return;if(drag.k==='rub')return rub(x,y);
+  if(!drag.go){if(Math.hypot(x-drag.x,y-drag.y)<8)return;drag.go=true;if(drag.k==='pan'){drag.x=x;drag.y=y}}
+  if(drag.k==='pan'){M.scrollLeft-=x-drag.x;M.scrollTop-=y-drag.y;drag.x=x;drag.y=y;return}
+  const o=find(sel);if(!o)return;
+  if(drag.k==='size')o.s=+Math.max(.1,Math.min(8,drag.s*Math.hypot(x-drag.c[0],y-drag.c[1])/drag.d)).toFixed(3);
+  else if(drag.k==='move')Object.assign(o,anchor(x+drag.dx,y+drag.dy));
+  else{let a=drag.a+(Math.atan2(y-drag.c[1],x-drag.c[0])-drag.w)*180/Math.PI;const r=Math.round(a/90)*90;if(Math.abs(a-r)<7)a=r;o.a=Math.round(((a%360)+360)%360)}
+  paint()});
+T0.addEventListener('pointerup',e=>{if(!on||!e.isPrimary)return;if(stroke)finish();else if(drag?.k==='pan'&&!drag.go){sel=drag.u;paint()}drag=null;commit()});
+T0.addEventListener('pointercancel',()=>{if(on){cancel();paint()}});
+// 落書き中の2本指は、ページを動かすだけ
+const mid=e=>[(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2];
+M.addEventListener('touchstart',e=>{if(!on)return;e.preventDefault();if(e.touches.length>1){cancel();paint();pan=mid(e)}},{passive:false});
+M.addEventListener('touchmove',e=>{if(!on||!pan)return;e.preventDefault();if(e.touches.length<2)return;const m=mid(e);M.scrollLeft-=m[0]-pan[0];M.scrollTop-=m[1]-pan[1];pan=m},{passive:false});
+const end=e=>{if(!e.touches.length)pan=null};M.addEventListener('touchend',end);M.addEventListener('touchcancel',end);
+const seen=new ResizeObserver(()=>{size();paint()});seen.observe(M);
+}
+const load=o=>{S=o.S;H=o.H||[]};
+const start=d=>{let o=d&&d.S?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&o.S&&o.S.p){at=d&&d.S?Date.now():o.at||1;load(o)}draw()};
 
 start();
 }
